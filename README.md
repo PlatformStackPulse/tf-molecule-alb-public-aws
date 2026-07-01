@@ -3,9 +3,42 @@
 [![CI](https://github.com/PlatformStackPulse/tf-molecule-alb-public-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-molecule-alb-public-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform molecule that provisions a public, internet-facing Application Load Balancer (ALB) with an HTTPS listener, an HTTP→HTTPS redirect, and a target group — composed from PlatformStackPulse LB atoms and labelled via `tf-label`.
 
-Terraform molecule: Public ALB with HTTPS listener, HTTP→HTTPS redirect, and target group.
+## Features
+
+- **Public Application Load Balancer** — internet-facing ALB across the supplied public subnets and security groups.
+- **HTTPS listener** — port 443 listener terminating TLS with the supplied ACM certificate and forwarding to the target group.
+- **HTTP→HTTPS redirect** — port 80 listener that issues an `HTTP_301` redirect to HTTPS, so all traffic is encrypted.
+- **Configurable target group** — port, target type (`instance` / `ip` / `lambda`), health-check path/matcher, and deregistration delay.
+- **`tf-label` naming & tagging** — consistent, disambiguated resource IDs and standard tags via the `namespace`/`stage`/`name` label chain.
+- **`enabled` toggle** — set `enabled = false` to create no resources (all outputs resolve to `null`).
+
+## Usage
+
+```hcl
+module "alb_public" {
+  source = "git::https://github.com/PlatformStackPulse/tf-molecule-alb-public-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "web"
+
+  vpc_id             = "vpc-0123456789abcdef0"
+  subnet_ids         = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+  security_group_ids = ["sg-0123456789abcdef0"]
+  certificate_arn    = "arn:aws:acm:eu-west-2:123456789012:certificate/12345678-1234-1234-1234-123456789012"
+
+  # Optional target-group tuning
+  target_port       = 8080
+  target_type       = "ip"
+  health_check_path = "/healthz"
+
+  tags = {
+    Team = "platform"
+  }
+}
+```
 
 ## Module Documentation
 
@@ -76,3 +109,21 @@ No resources.
 | <a name="output_https_listener_arn"></a> [https\_listener\_arn](#output\_https\_listener\_arn) | ARN of the HTTPS listener |
 | <a name="output_target_group_arn"></a> [target\_group\_arn](#output\_target\_group\_arn) | ARN of the target group |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform native test framework with a **mock AWS provider** (no real
+AWS calls) and assert on plan-known values only — the `tf-label` `id` string and the
+`enabled`-gated output pass-throughs.
+
+```bash
+# Unit tests (mocked provider, no credentials required)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+
+# Integration tests (require real AWS credentials)
+make test-integration
+```

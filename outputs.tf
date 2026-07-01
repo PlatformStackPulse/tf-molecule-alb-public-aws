@@ -1,3 +1,8 @@
+output "id" {
+  description = "Disambiguated tf-label ID for this module instance"
+  value       = module.this.id
+}
+
 output "alb_arn" {
   description = "ARN of the ALB"
   value       = module.alb.arn
