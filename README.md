@@ -24,7 +24,7 @@ Terraform molecule that provisions a public, internet-facing Application Load Ba
 
 ```hcl
 module "alb_public" {
-  source = "git::https://github.com/PlatformStackPulse/tf-molecule-alb-public-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-molecule-alb-public-aws.git?ref=v1.2.2"
 
   namespace = "eg"
   stage     = "prod"
@@ -113,6 +113,7 @@ No resources.
 | <a name="output_alb_dns_name"></a> [alb\_dns\_name](#output\_alb\_dns\_name) | DNS name of the ALB |
 | <a name="output_alb_zone_id"></a> [alb\_zone\_id](#output\_alb\_zone\_id) | Route53 zone ID of the ALB |
 | <a name="output_https_listener_arn"></a> [https\_listener\_arn](#output\_https\_listener\_arn) | ARN of the HTTPS listener |
+| <a name="output_id"></a> [id](#output\_id) | Disambiguated tf-label ID for this module instance |
 | <a name="output_target_group_arn"></a> [target\_group\_arn](#output\_target\_group\_arn) | ARN of the target group |
 <!-- END_TF_DOCS -->
 
